@@ -2963,6 +2963,9 @@ async function recoverAuthOrSignIn(usedToken) {
 // One batch → one POST. Returns the parsed success body; throws AnalyseError otherwise.
 async function callAnalyse(payload, batchIndex, totalBatches, listingMeta, fileHash, sessionId, job) {
   const reqBody = { batches: payload, batchIndex, totalBatches, fileHash, listingMeta, excludedFiles: window._excludedFiles || [] };
+  // Uploaded ZIP's filename: lets the backend fix a misread postcode / name the report when no address is found.
+  const uploadName = job?.files?.find(f => /\.zip$/i.test(f.name))?.name || job?.files?.[0]?.name;
+  if (uploadName) reqBody.packName = uploadName;
   if (sessionId) reqBody.sessionId = sessionId;
   const body = JSON.stringify(reqBody);
   console.log(`[payload-size] batch ${batchIndex}/${totalBatches} ${(new Blob([body]).size / (1024*1024)).toFixed(2)} MB`);
